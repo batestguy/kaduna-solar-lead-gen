@@ -27,6 +27,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 TMP = ROOT / ".walkthrough_tmp"
@@ -58,13 +59,13 @@ def log(*args: object) -> None:
 # --------------------------------------------------------------------------- fonts
 
 
-def font_path(*names: str) -> str | None:
+def font_path(*names: str) -> str:
     for name in names:
         for base in (Path("C:/Windows/Fonts"), Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"):
             candidate = base / name
             if candidate.exists():
                 return str(candidate)
-    return None
+    raise FileNotFoundError(f"none of these fonts are installed: {', '.join(names)}")
 
 
 SEMI = lambda: font_path("seguisb.ttf", "segoeuib.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf")
@@ -266,7 +267,7 @@ def nav_link(page, label: str):
 
 
 def stage_login(args) -> None:
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import sync_playwright  # pyright: ignore[reportMissingImports]
 
     with sync_playwright() as p:
         ctx, page = launch(p, recording=False)
@@ -298,7 +299,7 @@ def stage_login(args) -> None:
 
 
 def stage_probe(args) -> None:
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import sync_playwright  # pyright: ignore[reportMissingImports]
 
     TMP.mkdir(parents=True, exist_ok=True)
     report: dict[str, object] = {}
@@ -381,7 +382,7 @@ def stage_probe(args) -> None:
 # ------------------------------------------------------------------------ capture
 
 CURSOR_START = {"x": W - 60.0, "y": H - 80.0}
-BEATS: list[dict[str, object]] = []
+BEATS: list[dict[str, Any]] = []
 T_TAKE = 0.0
 TAKE_VALID = False
 PITCHES_REAL = True
@@ -673,8 +674,8 @@ def slot_is_ticked(page, editor, slot: int) -> bool:
         cx = int(EDITOR_CHECKBOX_X)
         cy = int(EDITOR_HEADER + slot * EDITOR_ROW_H)
         crop = im.convert("RGB").crop((cx - 7, cy - 7, cx + 7, cy + 7))
-        pixels = list(crop.getdata())
-    mean_r = sum(px[0] for px in pixels) / len(pixels)
+        red = crop.getchannel("R").tobytes()
+    mean_r = sum(red) / len(red)
     # Measured in .walkthrough_tmp/probe_diff.py: a ticked box reads ~140 grey,
     # an empty one ~242 white/cream, so brightness alone is decisive.
     return mean_r < 205
@@ -730,7 +731,7 @@ def tick_leads(page) -> None:
 
 
 def stage_capture(args) -> None:
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import sync_playwright  # pyright: ignore[reportMissingImports]
 
     BEATS.clear()
     global TAKE_VALID, PITCHES_REAL
