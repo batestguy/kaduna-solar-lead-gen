@@ -28,9 +28,9 @@ The workflow mirrors how a solar sales team actually works:
 
 ## The walkthrough
 
-[![Demo video: every screen in Sol Searching](docs/demo/01_cover.jpg)](docs/demo/sol_searching_walkthrough.mp4)
+[![Demo video: every screen in Sol Searching](docs/demo/01_cover.jpg)](https://cdn.jsdelivr.net/gh/batestguy/kaduna-solar-lead-gen@main/docs/demo/sol_searching_walkthrough.mp4)
 
-▶ **[Watch the 2:10 walkthrough](docs/demo/sol_searching_walkthrough.mp4)** — Home, Market
+▶ **[Watch the 2:10 walkthrough](https://cdn.jsdelivr.net/gh/batestguy/kaduna-solar-lead-gen@main/docs/demo/sol_searching_walkthrough.mp4)** — Home, Market
 Scan, Lead Map and the Finance Hub, with captions for each screen. Music: *Let the Sun In*
 — Atlantic Starr, from 0:14. Rebuild it with `python scripts/build_walkthrough.py --stage all`.
 
